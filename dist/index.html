@@ -10,6 +10,7 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="styles.css">
+  <script src="menu-data.js" defer></script>
   <script src="app.js" defer></script>
 </head>
 <body>
@@ -18,7 +19,7 @@
     <div class="container header-inner">
       <a class="brand" href="#bosh" aria-label="Xiva Bron bosh sahifa"><span class="brand-mark">X<span>✦</span></span><span class="brand-copy"><strong>Xiva Bron</strong><small>SHAHRINGIZDAGI MASKANLAR</small></span></a>
       <nav class="desktop-nav" aria-label="Asosiy menyu"><a href="#maskanlar">Maskanlar</a><a href="#qanday-ishlaydi">Qanday ishlaydi?</a><a href="#haqida">Loyiha haqida</a></nav>
-      <button class="header-bookings" id="openBookings" type="button"><span class="icon">▤</span> Bronlarim <span class="booking-count" id="bookingCount">0</span></button>
+      <div class="header-actions"><button class="header-bookings" id="openBookings" type="button"><span class="icon">▤</span> <span class="header-action-text">Bronlarim</span> <span class="booking-count" id="bookingCount">0</span></button><a class="header-login" id="authLink" href="login.html"><span aria-hidden="true">♙</span> <span id="authLabel">Kirish</span></a></div>
     </div>
   </header>
 
@@ -56,7 +57,7 @@
 
     <section class="listing-section" id="maskanlar">
       <div class="container">
-        <div class="listing-head"><div><div class="section-mini">XIVA BO‘YLAB KASHF ETING</div><h2>O‘zingizga mos <em>maskanni tanlang</em></h2><p>Ma’lumotlar namuna katalogi uchun yig‘ilgan. Borishdan oldin maskan bilan tekshiring.</p></div><div class="listing-controls"><span id="resultCount" aria-live="polite"></span><label class="sort-label">Saralash <select id="sortSelect"><option value="default">Tavsiya etilgan</option><option value="name">Nom bo‘yicha</option><option value="category">Tur bo‘yicha</option></select></label></div></div>
+        <div class="listing-head"><div><div class="section-mini">XIVA BO‘YLAB KASHF ETING</div><h2>O‘zingizga mos <em>maskanni tanlang</em></h2><p>Har bir ovqatlanish joyida namuna menyu va demo narxlar bor. Haqiqiy narxlarni maskan bilan tekshiring.</p></div><div class="listing-controls"><span id="resultCount" aria-live="polite"></span><label class="sort-label">Saralash <select id="sortSelect"><option value="default">Tavsiya etilgan</option><option value="name">Nom bo‘yicha</option><option value="category">Tur bo‘yicha</option></select></label></div></div>
         <div class="filter-row" id="filterRow" aria-label="Filtrlar"><button type="button" class="filter-chip active" data-category="all">Barchasi</button><button type="button" class="filter-chip" data-category="restaurant">Restoran</button><button type="button" class="filter-chip" data-category="cafe">Kafe</button><button type="button" class="filter-chip" data-category="teahouse">Choyxona</button><button type="button" class="filter-chip" data-category="dacha">Dacha</button><button type="button" class="filter-chip" data-category="favorites">♥ Saralanganlar</button></div>
         <div class="cards-grid" id="cardsGrid"></div>
         <div class="empty-state hidden" id="emptyState"><div class="empty-icon">⌕</div><h3>Maskan topilmadi</h3><p>Qidiruv so‘zini yoki filterni o‘zgartirib ko‘ring.</p><button type="button" class="button-outline" id="resetFilters">Filtrlarni tozalash</button></div>
@@ -65,7 +66,7 @@
 
     <section class="how-section container" id="qanday-ishlaydi"><div class="how-heading"><div class="section-mini">QULAY VA TEZ</div><h2>Bron qilish <em>qanday ishlaydi?</em></h2><p>Ushbu versiya funksiyalarni sinash uchun tayyorlangan demo.</p></div><div class="how-grid"><article><span class="how-icon">⌕</span><h3>Maskan toping</h3><p>Turi, nomi yoki manzili bo‘yicha izlang va tafsilotlarini ko‘ring.</p></article><article><span class="how-icon">▣</span><h3>So‘rov yarating</h3><p>Sana, vaqt va mehmonlar sonini kiriting. So‘rov brauzeringizda saqlanadi.</p></article><article><span class="how-icon">♡</span><h3>Bronlarni kuzating</h3><p>“Bronlarim” bo‘limida demo so‘rovlarni ko‘ring yoki bekor qiling.</p></article></div></section>
 
-    <section class="notice-section container" id="haqida"><div class="notice-art">✦</div><div><div class="section-mini">DEMO LOYIHA</div><h2>Xiva uchun bitta qulay manzil</h2><p>Bu saytdagi bron so‘rovlari maskanlarga yuborilmaydi. Haqiqiy bron, bo‘sh joylar, narxlar va dacha takliflarini ishga tushirish uchun hamkor maskanlar ma’lumotlari hamda server tizimi kerak bo‘ladi.</p></div><a href="#maskanlar" class="button-light">Maskanlarni ko‘rish</a></section>
+    <section class="notice-section container" id="haqida"><div class="notice-art">✦</div><div><div class="section-mini">DEMO LOYIHA</div><h2>Xiva uchun bitta qulay manzil</h2><p>Bu saytdagi login, bron so‘rovlari va menyu narxlari sinov uchun. Bronlar maskanlarga yuborilmaydi. Haqiqiy bron va narxlarni ishga tushirish uchun hamkor maskanlar ma’lumotlari hamda server tizimi kerak bo‘ladi.</p></div><a href="#maskanlar" class="button-light">Maskanlarni ko‘rish</a></section>
   </main>
 
   <footer class="site-footer"><div class="container footer-main"><div><a class="brand brand-footer" href="#bosh"><span class="brand-mark">X<span>✦</span></span><span class="brand-copy"><strong>Xiva Bron</strong><small>SHAHRINGIZDAGI MASKANLAR</small></span></a><p>Xivadagi joylarni kashf etish uchun demo platforma.</p></div><div><h4>Sahifalar</h4><a href="#maskanlar">Maskanlar</a><a href="#qanday-ishlaydi">Qanday ishlaydi?</a></div><div><h4>Ma’lumot</h4><a href="https://alluzbekistan.com/restoranlar" target="_blank" rel="noopener">All Uzbekistan katalogi</a><a href="https://uzbekai.com/biznes/xorazm-xiva/food.html" target="_blank" rel="noopener">UzbekAI katalogi</a></div></div><div class="container footer-bottom"><span>© 2026 Xiva Bron · Demo loyiha</span><span>Mehr bilan Xiva uchun yaratilgan</span></div></footer>
