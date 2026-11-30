@@ -23,15 +23,23 @@ const storage = {
 };
 let favorites = storage.get('xivaFavorites',[]);
 let bookings = storage.get('xivaBookings',[]);
+if(!Array.isArray(favorites))favorites=[];
+if(!Array.isArray(bookings))bookings=[];
+favorites=favorites.filter(id=>typeof id==='string');
+bookings=bookings.filter(b=>b&&typeof b==='object'&&typeof b.id==='string'&&typeof b.venueId==='string');
 let activeCategory = 'all';
 let searchTerm = '';
 let toastTimer;
-const today = () => {const d=new Date();const local=new Date(d.getTime()-d.getTimezoneOffset()*60000);return local.toISOString().slice(0,10)};
+function xivaDateTime(date=new Date()){
+  const parts=Object.fromEntries(new Intl.DateTimeFormat('en-GB',{timeZone:'Asia/Tashkent',year:'numeric',month:'2-digit',day:'2-digit',hour:'2-digit',minute:'2-digit',hourCycle:'h23'}).formatToParts(date).filter(p=>p.type!=='literal').map(p=>[p.type,p.value]));
+  return {date:`${parts.year}-${parts.month}-${parts.day}`,time:`${parts.hour}:${parts.minute}`};
+}
+const today = () => xivaDateTime().date;
 const escapeHtml = value => String(value ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const niceDate = date => {try{return new Intl.DateTimeFormat('uz-UZ',{day:'numeric',month:'long',year:'numeric'}).format(new Date(date+'T12:00:00'))}catch{return date}};
 const formatPrice = amount => new Intl.NumberFormat('uz-UZ').format(amount);
 const demoSession = () => {try{const value=JSON.parse(sessionStorage.getItem('xivaDemoSession'));return value?.email==='demo@xiva.uz'?value:null}catch{return null}};
-function goToLogin(next,id){const url=new URL('login.html',location.href);url.searchParams.set('next',next);if(id)url.searchParams.set('id',id);location.href=url.href}
+function goToLogin(next,id){const url=new URL('login.html',location.href);url.searchParams.set('next',next);if(id)url.searchParams.set('id',id);const date=$('#searchDate').value,guests=$('#guestSelect').value;if(date>=today())url.searchParams.set('date',date);if(guests)url.searchParams.set('guests',guests);location.href=url.href}
 function updateAuthUi(){const loggedIn=Boolean(demoSession());$('#authLabel').textContent=loggedIn?'Chiqish':'Kirish';$('#authLink').setAttribute('aria-label',loggedIn?'Demo hisobdan chiqish':'Demo hisobga kirish');updateBookingCount()}
 function menuMarkup(venue){const items=demoMenus[venue.id];if(!items)return '';return `<section class="menu-section" aria-label="${escapeHtml(venue.name)} namuna menyusi"><div class="menu-header"><h3>Namuna menyu</h3><span>Narxlar demo</span></div><div class="menu-list">${items.map(item=>`<div class="menu-item"><div><strong>${escapeHtml(item.name)}</strong><small>${escapeHtml(item.detail)}</small></div><b>${formatPrice(item.price)} so‘m</b></div>`).join('')}</div><p class="menu-note">Bu taomlar va narxlar maskanning rasmiy menyusi emas. Buyurtmadan oldin aniqlang.</p></section>`}
 function toast(message){const el=$('#toast');el.textContent=message;el.classList.add('show');clearTimeout(toastTimer);toastTimer=setTimeout(()=>el.classList.remove('show'),3500)}
@@ -53,27 +61,67 @@ function showDetail(id){
   $('#detailContent').innerHTML=`<div class="detail-image ${v.image}"><span>${v.demo?'Namuna e’lon':labels[v.category]}</span></div><div class="detail-main"><div class="section-mini">${v.demo?'DEMO MASKAN':'XIVADAGI MASKAN'}</div><h2>${escapeHtml(v.name)}</h2><p>${escapeHtml(v.description)}</p><div class="detail-data"><div><small>Manzil</small><strong>${escapeHtml(v.area)}</strong></div><div><small>Turi</small><strong>${labels[v.category]}</strong></div><div><small>Telefon</small><strong>${v.phone?`<a href="tel:${v.phone}">${escapeHtml(v.phone)}</a>`:'Ma’lumot yo‘q'}</strong></div><div><small>Ish vaqti</small><strong>${escapeHtml(v.hours||'Maskandan aniqlang')}</strong></div></div>${menuMarkup(v)}<div class="detail-actions"><button class="button-primary" type="button" data-book="${v.id}">${demoSession()?'Demo bron yaratish':'Kirish va bron qilish'}</button>${v.map?`<a href="${v.map}" target="_blank" rel="noopener">Xaritada ko‘rish</a>`:''}${v.sourceUrl?`<a href="${v.sourceUrl}" target="_blank" rel="noopener">Ma’lumot manbasi</a>`:''}</div><p class="detail-footnote">${v.demo?'Bu haqiqiy ijara e’loni emas. Narx, manzil va mavjudlik demo uchun kiritilmagan.':'Rasm umumiy illyustratsiya. Menyu narxlari demo; haqiqiy ma’lumotni maskan bilan tasdiqlang.'}</p></div>`;
   $('#detailDialog').showModal();
 }
-function showBooking(id){const v=venues.find(item=>item.id===id);if(!v)return;if(!demoSession()){goToLogin('book',id);return}$('#detailDialog').close();$('#bookingVenueId').value=id;$('#bookingVenue').textContent=v.name;$('#bookingDate').min=today();$('#bookingDate').value=$('#searchDate').value&&$('#searchDate').value>=today()?$('#searchDate').value:today();$('#bookingGuests').value=$('#guestSelect').value||2;$('#bookingTime').value='18:00';$('#bookingDialog').showModal()}
-function saveBooking(event){event.preventDefault();if(!demoSession()){goToLogin('book',$('#bookingVenueId').value);return}const form=event.currentTarget;if(!form.reportValidity())return;const venue=venues.find(v=>v.id===$('#bookingVenueId').value);if(!venue)return;const date=$('#bookingDate').value;if(date<today()){toast('O‘tgan sanani tanlab bo‘lmaydi');return}const booking={id:Date.now().toString(36)+Math.random().toString(36).slice(2,6),venueId:venue.id,venueName:venue.name,date,time:$('#bookingTime').value,guests:Number($('#bookingGuests').value),name:$('#bookingName').value.trim(),phone:$('#bookingPhone').value.trim(),note:$('#bookingNote').value.trim(),createdAt:new Date().toISOString()};if(!booking.name||!booking.phone){toast('Ism va telefonni kiriting');return}bookings.unshift(booking);if(!storage.set('xivaBookings',bookings)){bookings.shift();toast('Brauzer xotirasiga saqlab bo‘lmadi');return}$('#bookingDialog').close();form.reset();updateBookingCount();toast('Demo bron so‘rovi saqlandi');showBookings()}
+function showBooking(id){
+  const v=venues.find(item=>item.id===id);
+  if(!v)return;
+  if(!demoSession()){goToLogin('book',id);return}
+  $('#detailDialog').close();
+  $('#bookingVenueId').value=id;
+  $('#bookingVenue').textContent=v.name;
+  $('#bookingDate').min=today();
+  let date=$('#searchDate').value>=today()?$('#searchDate').value:today();
+  let time='18:00';
+  if(date===today()&&time<=xivaDateTime().time){
+    const nextHour=xivaDateTime(new Date(Date.now()+60*60*1000));
+    if(nextHour.date===today())time=nextHour.time;
+    else date=nextHour.date;
+  }
+  $('#bookingDate').value=date;
+  $('#bookingGuests').value=$('#guestSelect').value||2;
+  $('#bookingTime').value=time;
+  $('#bookingDialog').showModal();
+}
+function saveBooking(event){
+  event.preventDefault();
+  if(!demoSession()){goToLogin('book',$('#bookingVenueId').value);return}
+  const form=event.currentTarget;
+  if(!form.reportValidity())return;
+  const venue=venues.find(v=>v.id===$('#bookingVenueId').value);
+  if(!venue)return;
+  const date=$('#bookingDate').value,time=$('#bookingTime').value;
+  const guests=Number($('#bookingGuests').value);
+  const name=$('#bookingName').value.trim(),phone=$('#bookingPhone').value.trim();
+  if(date<today()||(date===today()&&time<=xivaDateTime().time)){toast('Kelajakdagi sana va vaqtni tanlang');return}
+  if(!Number.isInteger(guests)||guests<1||guests>50){toast('Mehmonlar sonini 1 dan 50 gacha kiriting');return}
+  if(!name||!/^\d{9,15}$/.test(phone.replace(/\D/g,''))){toast('Ism va to‘g‘ri telefon raqamini kiriting');return}
+  if(bookings.some(b=>b.venueId===venue.id&&b.date===date&&b.time===time&&String(b.phone||'').replace(/\D/g,'')===phone.replace(/\D/g,''))){toast('Bu vaqt uchun demo so‘rovingiz allaqachon bor');return}
+  const booking={id:Date.now().toString(36)+Math.random().toString(36).slice(2,6),venueId:venue.id,venueName:venue.name,date,time,guests,name,phone,note:$('#bookingNote').value.trim(),createdAt:new Date().toISOString()};
+  bookings.unshift(booking);
+  if(!storage.set('xivaBookings',bookings)){bookings.shift();toast('Brauzer xotirasiga saqlab bo‘lmadi');return}
+  $('#bookingDialog').close();form.reset();updateBookingCount();toast('Demo bron so‘rovi saqlandi');showBookings();
+}
 function updateBookingCount(){$('#bookingCount').textContent=demoSession()?bookings.length:0}
 function showBookings(){if(!demoSession()){goToLogin('bookings');return}renderBookings();$('#bookingsDialog').showModal()}
-function renderBookings(){$('#bookingsList').innerHTML=bookings.length?bookings.map(b=>`<div class="booking-item"><div class="booking-item-head"><h3>${escapeHtml(b.venueName)}</h3><small>DEMO SO‘ROV</small></div><p>${niceDate(b.date)} · ${escapeHtml(b.time)} · ${b.guests} kishi</p><p>${escapeHtml(b.name)} · ${escapeHtml(b.phone)}</p>${b.note?`<p>Izoh: ${escapeHtml(b.note)}</p>`:''}<button type="button" data-cancel="${b.id}">So‘rovni bekor qilish</button></div>`).join(''):'<div class="booking-empty">Hozircha demo bron so‘rovlari yo‘q.<br>Maskan tanlab, birinchi so‘rovni yarating.</div>'}
+function renderBookings(){$('#bookingsList').innerHTML=bookings.length?bookings.map(b=>`<div class="booking-item"><div class="booking-item-head"><h3>${escapeHtml(b.venueName)}</h3><small>DEMO SO‘ROV</small></div><p>${escapeHtml(niceDate(b.date))} · ${escapeHtml(b.time)} · ${escapeHtml(b.guests)} kishi</p><p>${escapeHtml(b.name)} · ${escapeHtml(b.phone)}</p>${b.note?`<p>Izoh: ${escapeHtml(b.note)}</p>`:''}<button type="button" data-cancel="${escapeHtml(b.id)}">So‘rovni bekor qilish</button></div>`).join(''):'<div class="booking-empty">Hozircha demo bron so‘rovlari yo‘q.<br>Maskan tanlab, birinchi so‘rovni yarating.</div>'}
 
 document.querySelectorAll('[data-category]').forEach(el=>el.addEventListener('click',()=>setCategory(el.dataset.category)));
 $('#searchForm').addEventListener('submit',event=>{event.preventDefault();searchTerm=$('#searchInput').value.trim();renderCards();$('#maskanlar').scrollIntoView({behavior:'smooth',block:'start'})});
 $('#searchInput').addEventListener('input',event=>{searchTerm=event.target.value.trim();renderCards()});
 $('#sortSelect').addEventListener('change',renderCards);
 $('#resetFilters').addEventListener('click',()=>{$('#searchInput').value='';searchTerm='';setCategory('all')});
-$('#cardsGrid').addEventListener('click',event=>{const fav=event.target.closest('[data-favorite]');if(fav){const id=fav.dataset.favorite;favorites=favorites.includes(id)?favorites.filter(item=>item!==id):[...favorites,id];storage.set('xivaFavorites',favorites);renderCards();return}const detail=event.target.closest('[data-details]');if(detail)showDetail(detail.dataset.details)});
+$('#cardsGrid').addEventListener('click',event=>{const fav=event.target.closest('[data-favorite]');if(fav){const id=fav.dataset.favorite;const previous=favorites;favorites=favorites.includes(id)?favorites.filter(item=>item!==id):[...favorites,id];if(!storage.set('xivaFavorites',favorites)){favorites=previous;toast('Saralanganlarni saqlab bo‘lmadi')}renderCards();return}const detail=event.target.closest('[data-details]');if(detail)showDetail(detail.dataset.details)});
 $('#detailContent').addEventListener('click',event=>{const btn=event.target.closest('[data-book]');if(btn)showBooking(btn.dataset.book)});
 $('#bookingForm').addEventListener('submit',saveBooking);
 $('#openBookings').addEventListener('click',showBookings);
-$('#authLink').addEventListener('click',event=>{if(!demoSession())return;event.preventDefault();sessionStorage.removeItem('xivaDemoSession');updateAuthUi();toast('Demo hisobdan chiqdingiz')});
-$('#bookingsList').addEventListener('click',event=>{const btn=event.target.closest('[data-cancel]');if(!btn)return;bookings=bookings.filter(b=>b.id!==btn.dataset.cancel);storage.set('xivaBookings',bookings);renderBookings();updateBookingCount();toast('Demo so‘rov bekor qilindi')});
+$('#authLink').addEventListener('click',event=>{if(!demoSession())return;event.preventDefault();sessionStorage.removeItem('xivaDemoSession');document.querySelectorAll('dialog[open]').forEach(dialog=>dialog.close());$('#bookingForm').reset();updateAuthUi();toast('Demo hisobdan chiqdingiz')});
+$('#bookingsList').addEventListener('click',event=>{const btn=event.target.closest('[data-cancel]');if(!btn)return;const previous=bookings;bookings=bookings.filter(b=>b.id!==btn.dataset.cancel);if(!storage.set('xivaBookings',bookings)){bookings=previous;toast('So‘rovni bekor qilib bo‘lmadi');return}renderBookings();updateBookingCount();toast('Demo so‘rov bekor qilindi')});
 [['#closeDetail','#detailDialog'],['#closeBooking','#bookingDialog'],['#closeBookings','#bookingsDialog']].forEach(([button,dialog])=>$(button).addEventListener('click',()=>$(dialog).close()));
 document.querySelectorAll('dialog').forEach(dialog=>dialog.addEventListener('click',event=>{if(event.target===dialog)dialog.close()}));
 $('#searchDate').min=today();updateAuthUi();renderCards();
 const openParams=new URLSearchParams(location.search);
+const returnDate=openParams.get('date'),returnGuests=openParams.get('guests');
+if(/^\d{4}-\d{2}-\d{2}$/.test(returnDate||'')&&returnDate>=today())$('#searchDate').value=returnDate;
+if(['2','4','6','10','20'].includes(returnGuests))$('#guestSelect').value=returnGuests;
 if(openParams.get('open')==='book'&&openParams.get('id'))showBooking(openParams.get('id'));
 if(openParams.get('open')==='bookings')showBookings();
 if(openParams.has('open'))history.replaceState(null,'',location.pathname+location.hash);

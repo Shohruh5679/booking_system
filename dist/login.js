@@ -32,6 +32,9 @@ form.addEventListener('submit', event => {
   if (next === 'book' && /^[a-z0-9-]+$/.test(id || '')) {
     target.searchParams.set('open','book');
     target.searchParams.set('id',id);
+    const date=params.get('date'),guests=params.get('guests');
+    if(/^\d{4}-\d{2}-\d{2}$/.test(date || ''))target.searchParams.set('date',date);
+    if(/^(2|4|6|10|20)$/.test(guests || ''))target.searchParams.set('guests',guests);
   } else if (next === 'bookings') {
     target.searchParams.set('open','bookings');
   }
