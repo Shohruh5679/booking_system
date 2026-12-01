@@ -73,3 +73,21 @@ const demoMenus = {
     {name:'Ko‘k choy',detail:'Choynakda',price:19000}
   ]
 };
+
+// Har bir takrorlanmas taom 2×2 tasvir to‘plamining alohida qismiga bog‘langan.
+const menuPhotoSheets = [
+  ['Shivit oshi','Tuxum barak','Mol go‘shtli shashlik','Ko‘k choy'],
+  ['Qovoqli somsa','Mastava','Xorazmcha osh','Qo‘y go‘shtli shashlik'],
+  ['Limonli choy','Xiva oshi','Baliq kabob','Shashlik assorti'],
+  ['Ayran','Qovoqli sho‘rva','Dimlama','Somsa'],
+  ['Sabzavotli salat','Amerikano','Kapuchino','Cheesecake'],
+  ['Sendvich','Margarita pitsa','Pepperoni pitsa','Kartoshka fri'],
+  ['Limonad','Gamburger','Lavash','Shashlik']
+];
+const menuPhotos = Object.fromEntries(menuPhotoSheets.flatMap((names,sheet)=>names.map((name,tile)=>[name,{sheet:sheet+1,tile}])));
+const venueCoverDish = {
+  terrassa:'Shivit oshi',mirza:'Qovoqli somsa',arxi:'Xorazmcha osh',
+  'khiva-moon':'Baliq kabob',sultan:'Qo‘y go‘shtli shashlik',
+  zarafshon:'Dimlama','bir-gumbaz':'Ko‘k choy',ayvon:'Sabzavotli salat',
+  aim:'Kapuchino','real-pizza':'Margarita pitsa',ata:'Gamburger',tapas:'Shashlik assorti'
+};
