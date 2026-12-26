@@ -1,31 +1,58 @@
-# Xiva Bron — demo
+# Xiva Booking / Xiva Bron
 
-Xiva shahri uchun kafe, restoran, choyxona va dacha katalogi hamda demo bron interfeysi. HTML, CSS va oddiy JavaScript bilan yozilgan.
+**Status: Experimental — browser-only venue and reservation demo.**
 
-## Ishga tushirish
+A static HTML/CSS/JavaScript interface for discovering venues in Khiva. It includes searching, category/address filtering, favourites, venue details, sample menus, demo account screens, and reservation requests stored in the current browser.
 
-`dist/index.html` faylini brauzerda oching yoki `dist` ichida `python -m http.server 8765` buyrug‘ini ishga tushiring.
+**[Live browser demo](https://portifolio-phi-topaz-15.vercel.app/demos/xiva-bron/)** — a copy bundled in the [portfolio repository](https://github.com/Shohruh5679/portifolio/tree/main/public/demos/xiva-bron). The live copy and this repository are maintained separately.
 
-## Nimalar ishlaydi
+## Run locally
 
-- Maskanlarni nomi, manzili va turi bo‘yicha qidirish va filtrlash
-- Saralangan joylarni saqlash
-- Maskan tafsilotlari, xarita va mavjud bo‘lsa manba havolasi
-- Har bir ovqatlanish joyi uchun alohida namuna menyu, demo narxlar va taom rasmlari
-- Demo hisob yaratish va kirish sahifalari (`demo@xiva.uz` / `Demo1234` sinov hisobi ham bor)
-- Sana, vaqt, mehmonlar va aloqa ma’lumotlari bilan demo bron so‘rovi
-- Bron so‘rovlarini shu brauzerda ko‘rish va bekor qilish
+From the repository root:
 
-Bronlar va demo hisoblar `localStorage`da, kirish sessiyasi shu tabning `sessionStorage` xotirasida saqlanadi. Har bir hisob faqat o‘z demo bronlarini ko‘radi. Demo parollar brauzerda tasodifiy tuz bilan PBKDF2 xeshi sifatida saqlanadi, ammo bu haqiqiy autentifikatsiya yoki maxfiy ma’lumotlarni himoyalash tizimi emas. Haqiqiy parolingizni ishlatmang. Hisob faqat shu brauzerda ishlaydi. Bronlar maskanga yuborilmaydi. Taomlar, narxlar va rasmlar ham namuna bo‘lib, maskanlarning rasmiy taklifi emas. Katalogdagi rasmlar haqiqiy joylarning fotosuratlari emas, Xiva mavzusida yaratilgan illyustratsiyalar. Dacha kartalari ham namuna e’lonlar. Haqiqiy bron tizimi uchun server, maskanlar bilan kelishilgan ma’lumotlar, mavjudlik jadvali va xabarnoma kanali kerak.
+```sh
+python -m http.server 8765 --bind 127.0.0.1 --directory dist
+```
 
-## Ma’lumot manbalari
+Open <http://127.0.0.1:8765>. No package installation or database is needed. Use localhost or HTTPS for the browser crypto APIs used by the demo account flow; opening the HTML directly as a file does not provide the same browser capabilities.
 
-- [All Uzbekistan — Xiva restoranlari](https://alluzbekistan.com/restoranlar/mirza-boshi-tea-house-xiva)
-- [UzbekAI — Xiva ovqatlanish joylari](https://uzbekai.com/biznes/xorazm-xiva/food.html)
-- [UZORA Travel — Xivada ovqatlanish](https://uzora-travel.uz/blog/where-to-eat-in-khiva)
+## What is implemented
 
-Manzil, telefon va ish vaqti o‘zgarishi mumkin. Real borishdan oldin maskan bilan tasdiqlang. Barcha shahar maskanlarining to‘liq ro‘yxati deb qabul qilmang.
+- Search by venue name, address, and category.
+- Favourites and venue detail dialogs, with maps/source links when provided.
+- Separate sample menus, prices, and food imagery for dining venues.
+- Browser-local demo registration and sign-in.
+- Reservation form with date, time, guest count, and contact fields.
+- Viewing and cancelling the current browser's saved requests.
 
-## Kontentni tahrirlash
+## Important limits
 
-Maskanlar ro‘yxati `dist/app.js` faylining boshidagi `venues` massivida, demo menyu, narxlar va taom rasmlari mosligi `dist/menu-data.js` faylida joylashgan. Dacha uchun haqiqiy hamkor ma’lumotlari kelganda `demo:true` o‘rniga manzil, aloqa va manba qo‘shish mumkin.
+This is a UI prototype. Requests are not sent to venues, availability is not confirmed, and account state is held in browser storage rather than a server. Do not enter real passwords, personal documents, or sensitive contact data. Previously published demo credentials are intentionally omitted from this guide; the registration page can create a disposable local test account. Clearing site storage removes its local demo data.
+
+Venue details may change. Confirm addresses, phone numbers, prices, and opening hours independently before visiting. The catalogue is not a complete list of all venues in Khiva, and sample menus/prices are not commercial offers.
+
+## Editing and source structure
+
+- `dist/app.js`: venue records and catalogue/reservation UI.
+- `dist/menu-data.js`: sample menu, price, and image mappings.
+- `dist/auth.js`: browser-local demo accounts and sessions.
+- `dist/index.html`, `dist/login.html`, `dist/register.html`: page entry points.
+- `dist/styles.css`: styling.
+
+The similarly named `khivabooking_system` repository currently contains QA artifacts and source archives rather than the directly runnable `dist/` app documented here.
+
+## Existing catalogue references
+
+- [All Uzbekistan — Khiva restaurants](https://alluzbekistan.com/restoranlar/mirza-boshi-tea-house-xiva)
+- [UzbekAI — Khiva dining](https://uzbekai.com/biznes/xorazm-xiva/food.html)
+- [UZORA Travel — dining in Khiva](https://uzora-travel.uz/blog/where-to-eat-in-khiva)
+
+These are content references retained from the original documentation, not endorsements or a claim that every listing remains current.
+
+## Verification and contributions
+
+There is no automated test suite in this repository. After a UI change, serve `dist/` locally and check search, favourites, registration/sign-in, reservation creation/cancellation, keyboard navigation, and a narrow mobile viewport. Use disposable data. Open an issue describing the expected behaviour before a larger change.
+
+## O‘zbekcha
+
+Xivadagi maskanlar katalogi va bron interfeysining brauzer demosi. Qidiruv, filtr, saralanganlar, namuna menyu va lokal bron so‘rovlari mavjud. Haqiqiy bron yuborilmaydi; hisoblar va so‘rovlar shu brauzerda saqlanadi. Yuqoridagi server buyrug‘i bilan `dist/` papkasini oching. Sinov uchun vaqtinchalik hisob yarating, haqiqiy parol yoki maxfiy ma’lumot kiritmang. Maskanga borishdan oldin ma’lumotlarni alohida tasdiqlang.
